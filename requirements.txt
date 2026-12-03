@@ -1,0 +1,5 @@
+google-genai
+openai
+qdrant-client
+numpy
+python-dotenv

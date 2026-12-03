@@ -1,0 +1,7 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+data/*.npz
+data/query_vector.npy
+archive_squad/

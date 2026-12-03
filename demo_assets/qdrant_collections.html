@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #0d1020; color: #e6e8f2;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    padding: 56px 72px;
+  }
+  .mono { font-family: "Cascadia Code", Consolas, monospace; }
+  h1 { font-size: 52px; font-weight: 700; letter-spacing: -0.5px; }
+  .sub { font-size: 24px; color: #9aa1c0; margin-top: 10px; }
+  .sub b { color: #e6e8f2; font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: 430px 1fr; gap: 40px; margin-top: 44px; }
+
+  /* left: scripts */
+  .script { background: #161a30; border: 1px solid #262b4a; border-radius: 16px; padding: 26px 28px; margin-bottom: 24px; position: relative; }
+  .script .tag { font-size: 16px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+  .script .cmd { font-size: 20px; margin: 10px 0 14px; color: #fff; }
+  .script ul { list-style: none; font-size: 19px; color: #b8bdd6; line-height: 1.55; }
+  .script li::before { content: "→ "; color: #5b6290; }
+  .s03 { border-left: 6px solid #2dd4bf; } .s03 .tag { color: #2dd4bf; }
+  .s05 { border-left: 6px solid #a78bfa; } .s05 .tag { color: #a78bfa; }
+
+  /* right: table */
+  .panel { background: #161a30; border: 1px solid #262b4a; border-radius: 16px; overflow: hidden; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 30px; border-bottom: 1px solid #262b4a; }
+  .panel-head .t { font-size: 24px; font-weight: 600; }
+  .panel-head .u { font-size: 17px; color: #7d84a8; }
+  table { width: 100%; border-collapse: collapse; font-size: 21px; }
+  th { text-align: left; font-size: 15px; letter-spacing: 1.2px; text-transform: uppercase; color: #7d84a8; font-weight: 600; padding: 16px 30px; background: #12152a; }
+  td { padding: 20px 30px; border-top: 1px solid #22264166; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+  .name { display: flex; align-items: center; gap: 14px; font-weight: 600; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e88; flex: none; }
+  .pill { display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 17px; font-weight: 600; }
+  .p-euc { background: #2dd4bf22; color: #5eead4; }
+  .p-cos { background: #60a5fa22; color: #93c5fd; }
+  .p-exact { background: #2dd4bf1c; color: #5eead4; }
+  .p-hnsw { background: #a78bfa26; color: #c4b5fd; }
+  .zero { color: #fbbf24; }
+  .from { font-size: 15px; color: #7d84a8; font-weight: 400; margin-left: 4px; }
+
+  /* bottom row */
+  .bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  .card { background: #161a30; border: 1px solid #262b4a; border-radius: 16px; padding: 24px 30px; }
+  .card h3 { font-size: 15px; letter-spacing: 1.4px; text-transform: uppercase; color: #7d84a8; font-weight: 600; margin-bottom: 14px; }
+  .kv { font-size: 18px; line-height: 1.65; }
+  .kv .k { color: #f472b6; } .kv .s { color: #fde68a; } .kv .n { color: #93c5fd; } .kv .c { color: #6b7299; }
+  .query { font-size: 19px; color: #e6e8f2; font-style: italic; margin-bottom: 14px; }
+  .ids { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ids span { background: #0f1226; border: 1px solid #2f3560; border-radius: 10px; padding: 7px 14px; font-size: 18px; }
+  .ids span:first-child { border-color: #22c55e; color: #86efac; }
+  .ok { font-size: 19px; color: #86efac; font-weight: 600; }
+
+  .note { margin-top: 26px; font-size: 19px; color: #9aa1c0; display: flex; gap: 40px; }
+  .note b { color: #fbbf24; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>What the Python scripts create in Qdrant Cloud</h1>
+  <div class="sub"><b>10,000</b> story passages from <i>The Keepers of Lantern Bay</i> &nbsp;·&nbsp; Gemini embeddings &nbsp;·&nbsp; <b>3,072</b> dimensions per vector &nbsp;·&nbsp; 1 point = 1 passage</div>
+
+  <div class="grid">
+    <div>
+      <div class="script s03">
+        <div class="tag">Step 1 · exact comparison</div>
+        <div class="cmd mono">python scripts/03_qdrant_comparison.py</div>
+        <ul>
+          <li>Creates <b style="color:#fff">gemini_euclidean</b> and <b style="color:#fff">gemini_cosine</b></li>
+          <li>Uploads the same 10,000 vectors to each, 500 per batch</li>
+          <li>HNSW indexing off → exact search</li>
+          <li>Checks Qdrant's top 5 against NumPy</li>
+        </ul>
+      </div>
+      <div class="script s05">
+        <div class="tag">Step 2 · speed benchmark</div>
+        <div class="cmd mono">python scripts/05_benchmark.py</div>
+        <ul>
+          <li>Creates <b style="color:#fff">benchmark_1000</b> and <b style="color:#fff">benchmark_10000</b></li>
+          <li>Builds an HNSW graph (m = 16, ef_construct = 100)</li>
+          <li>Times NumPy, Qdrant exact and Qdrant HNSW</li>
+          <li>Measures Recall@5 for HNSW</li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="t">Dashboard → Collections</div>
+          <div class="u">Re-running a script deletes and recreates its collections</div>
+        </div>
+        <table>
+          <tr><th>Collection</th><th class="num">Points</th><th class="num">Indexed vectors</th><th>Distance</th><th>Search tested</th></tr>
+          <tr>
+            <td><div class="name"><span class="dot"></span><span class="mono">gemini_euclidean</span><span class="from">· script 03</span></div></td>
+            <td class="num">10,000</td><td class="num zero">0</td>
+            <td><span class="pill p-euc">Euclid</span></td><td><span class="pill p-exact">Exact</span></td>
+          </tr>
+          <tr>
+            <td><div class="name"><span class="dot"></span><span class="mono">gemini_cosine</span><span class="from">· script 03</span></div></td>
+            <td class="num">10,000</td><td class="num zero">0</td>
+            <td><span class="pill p-cos">Cosine</span></td><td><span class="pill p-exact">Exact</span></td>
+          </tr>
+          <tr>
+            <td><div class="name"><span class="dot"></span><span class="mono">benchmark_1000</span><span class="from">· script 05</span></div></td>
+            <td class="num">1,000</td><td class="num">1,000</td>
+            <td><span class="pill p-cos">Cosine</span></td><td><span class="pill p-exact">Exact</span> <span class="pill p-hnsw">HNSW</span></td>
+          </tr>
+          <tr>
+            <td><div class="name"><span class="dot"></span><span class="mono">benchmark_10000</span><span class="from">· script 05</span></div></td>
+            <td class="num">10,000</td><td class="num">10,000</td>
+            <td><span class="pill p-cos">Cosine</span></td><td><span class="pill p-exact">Exact</span> <span class="pill p-hnsw">HNSW</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="bottom">
+        <div class="card">
+          <h3>Open a point · gemini_cosine</h3>
+          <div class="kv mono">
+            <span class="k">id</span>: <span class="n">2994</span><br>
+            <span class="k">vector</span>: <span class="n">[0.0265, 0.0092, …]</span> <span class="c">// 3,072 floats</span><br>
+            <span class="k">payload</span>:<br>
+            &nbsp;&nbsp;<span class="k">vector_id</span>: <span class="s">"doc_2994"</span><br>
+            &nbsp;&nbsp;<span class="k">text</span>: <span class="s">"The Great Storm: As waves struck the</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="s">north lighthouse, Wren the clockmaker</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="s">repaired the broken tide clock…"</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Query → top 5 results</h3>
+          <div class="query">"Who repaired the broken tide clock in the north lighthouse during the great storm?"</div>
+          <div class="ids mono"><span>doc_2994</span><span>doc_5089</span><span>doc_4442</span><span>doc_7126</span><span>doc_5292</span></div>
+          <div class="ok">✓ NumPy and Qdrant return the same order (Euclidean and cosine)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <span><b>Indexed vectors = 0</b> on the gemini_* collections is expected: script 03 turns indexing off so every search is exact.</span>
+  </div>
+</body>
+</html>
